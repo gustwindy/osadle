@@ -41,8 +41,8 @@
     ],
     "r2_buckets": [
         {
-            "bucket_name": "osadle_bucket",
-            "binding": "osadle_storage",
+            "bucket_name": "osadle-storage",
+            "binding": "osadle",
         },
     ],
 }
