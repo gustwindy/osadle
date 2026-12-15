@@ -3,6 +3,38 @@
     "watch_dir": ["public", "src"],
     "main": "src/index.ts",
     "compatibility_date": "2026-11-13",
+    "vars": {
+        "ENVIRONMENT": "local",
+        "S3_PUBLIC_URL": "/cdn-cgi/local/explorer/api/r2/buckets/osadle/objects/",
+        "S3_ESCAPE_SLASHES": "%2F",
+    },
+    "env": {
+        "production": {
+            "vars": {
+                "ENVIRONMENT": "production",
+                "S3_PUBLIC_URL": "https://fridge.osadle.guhw.dev/",
+                "S3_ESCAPE_SLASHES": "/",
+            },
+            "d1_databases": [
+                {
+                    "binding": "osadle",
+                    "database_name": "osadle",
+                    "database_id": "b094f8e8-df10-4eeb-9757-9fe21abc62a3",
+                    "migrations_dir": "drizzle",
+                    "migrations_pattern": "drizzle/*/migration.sql",
+                },
+            ],
+            "r2_buckets": [
+                {
+                    "bucket_name": "osadle-storage",
+                    "binding": "osadle_bucket",
+                },
+            ],
+        },
+    },
+    "build": {
+        "watch_dir": ["public", "src"],
+    },
     "observability": {
         "enabled": true,
     },
@@ -19,6 +51,14 @@
             "binding": "osadle",
             "database_name": "osadle",
             "database_id": "b094f8e8-df10-4eeb-9757-9fe21abc62a3",
+            "migrations_dir": "drizzle",
+            "migrations_pattern": "drizzle/*/migration.sql",
+        },
+    ],
+    "r2_buckets": [
+        {
+            "bucket_name": "osadle-storage",
+            "binding": "osadle_bucket",
         },
     ],
 }

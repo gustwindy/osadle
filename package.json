@@ -1,12 +1,14 @@
 {
-    "name": "beadle",
+    "name": "osadle",
     "version": "1.0.0",
     "description": "",
     "main": "index.js",
     "scripts": {
         "dev": "vite build && wrangler dev",
         "dev:front": "vite build --watch",
-        "start": "vite build && wrangler deploy",
+        "db:gen": "npx drizzle-kit generate",
+        "db:apply": "echo how about you run it yourself?; echo npx wrangler d1 migrations apply osadle --local",
+        "start": "vite build && wrangler deploy --env=production",
         "format": "biome format --write .",
         "lint": "biome lint .",
         "check": "biome check --write ."
@@ -17,6 +19,7 @@
         "@aws-sdk/client-s3": "^3.1148.0",
         "@aws-sdk/s3-request-presigner": "^3.1161.0",
         "crypto": "^1.0.1",
+        "drizzle-orm": "^1.0.0-rc.6",
         "express": "^5.2.1",
         "fs.promises.exists": "^1.1.4",
         "itty-router": "^5.0.24",
@@ -40,6 +43,7 @@
         "@types/react-dom": "^19.3.0",
         "@types/seedrandom": "^3.0.8",
         "@vitejs/plugin-react": "^6.1.2",
+        "drizzle-kit": "^1.0.0-rc.6",
         "tsx": "^4.23.15",
         "typescript": "~6.0.3",
         "vite": "^8.3.5",

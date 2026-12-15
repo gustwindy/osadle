@@ -1,3 +1,5 @@
+import type { OsadleGameConfig } from "../../../shared/game.ts";
+
 const BASE_API = "/api/";
 
 function uri(endpoint: string) {
@@ -56,6 +58,19 @@ export const api = {
         },
     },
     today: async () => {
-        return (await get(uri("today"))).content;
+        return (await get(uri("today"))).content as Today;
     },
+};
+
+export type OsadleGame = {
+    id: string;
+    seed: number;
+    result: unknown;
+    game: OsadleGameConfig;
+};
+
+export type Today = {
+    day: number;
+    time: number;
+    games: OsadleGame[];
 };
