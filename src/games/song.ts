@@ -4,9 +4,6 @@ import { publicUrl } from "../lib/s3.ts";
 import { env } from "cloudflare:workers";
 
 export default async function SongGame(): Promise<OsadleGameConfig> {
-    if (!env.osadle) {
-        throw "aaaaaaaaaaaaaa shut up shutup";
-    }
     const songs = await InitDb(env.osadle).songs.list();
 
     return {

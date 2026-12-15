@@ -49,12 +49,6 @@ export default {
         _appEnv: Env,
         _ctx: ExecutionContext,
     ) {
-        if (!env.osadle) {
-            console.error(
-                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            );
-            return;
-        }
         const sql = InitDb(env.osadle);
         const games = await getGames();
         await sql.history.migrateV1ToV2();

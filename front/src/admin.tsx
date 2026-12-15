@@ -136,10 +136,15 @@ export default function Admin() {
     return (
         <>
             <h1>amazing osadle admin frontend</h1>
-            <Upload />
-            <Delete />
-            <Songs />
-            <UpdateAliases />
+            <Part name="osadle song">
+                <Upload />
+                <Delete />
+                <Songs />
+                <UpdateAliases />
+            </Part>
+            <Part name="osadle word">
+                <span>vinte mas vinte mas vinte mas siete</span>
+            </Part>
         </>
     );
 }

@@ -48,6 +48,11 @@ export const users = sqliteTable("users", {
         .default({}),
 });
 
+export const words = sqliteTable("words", {
+    word: text("word").primaryKey(),
+    reason: text("reason").notNull(),
+});
+
 export const sessions = sqliteTable("sessions", {
     sessionKey: text("sessionKey").primaryKey(),
     expiresAt: integer("expiresAt").notNull(),
