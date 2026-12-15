@@ -7,8 +7,8 @@ export function publicUrl(folder: string, file: string) {
         `${folder}${env.S3_ESCAPE_SLASHES}${file}`,
         new URL(env.S3_PUBLIC_URL, "https://non.existent.url/"),
     );
-    if (url.host === "non.existent.url")
-        // in other words, if there is no hostname...
+    if (url.host !== "non.existent.url")
+        // in other words, if there IS a hostname...
         return new URL(url.pathname, env.S3_PUBLIC_URL);
     return url.pathname;
 }
