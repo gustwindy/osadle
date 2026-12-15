@@ -2,10 +2,15 @@ import { toHash } from "./utils.ts";
 import { env } from "cloudflare:workers";
 
 export function publicUrl(folder: string, file: string) {
-    return new URL(
-        `${folder}${env.S3_ESCAPE_SLASHES}${file}`, // this might be the most insane string ive ever seen
-        new URL(env.S3_PUBLIC_URL, "https://guhw.dev/"),
-    ).pathname;
+    // i am FRIED
+    const url = new URL(
+        `${folder}${env.S3_ESCAPE_SLASHES}${file}`,
+        new URL(env.S3_PUBLIC_URL, "https://non.existent.url/"),
+    );
+    if (url.host === "non.existent.url")
+        // in other words, if there is no hostname...
+        return new URL(url.pathname, env.S3_PUBLIC_URL);
+    return url.pathname;
 }
 
 export async function upload(
