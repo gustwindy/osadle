@@ -65,6 +65,7 @@ export const api = {
 export type OsadleGame = {
     id: string;
     seed: number;
+    result: unknown;
     game: OsadleGameConfig;
 };
 

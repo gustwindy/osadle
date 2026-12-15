@@ -27,13 +27,15 @@ export function routes(app: RouterType) {
                 });
                 if (!config) return null;
                 const supposedResult = fromSeed(data.seed, config.randomizer);
-                const altered = supposedResult !== data.result;
+                const altered =
+                    JSON.stringify(supposedResult) !==
+                    JSON.stringify(data.result);
 
                 return {
                     id: game,
                     seed: data.seed,
                     isAltered: altered,
-                    result: altered ?? supposedResult, // i have gone insane
+                    result: altered ? supposedResult : null, // i have gone insane
                     game: config,
                 };
             }),

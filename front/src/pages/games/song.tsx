@@ -40,19 +40,19 @@ export default function GuessSong({
     const [guesses, setGuesses] = useState<string[]>(save?.guesses ?? []);
 
     const [seed, setSeed] = useState(daily.seed);
+    const [isCustom, setCustom] = useState<boolean>(false);
     const gameData = useMemo(
         () =>
-            fromSeed(seed, daily.game.randomizer) as {
+            ((isCustom ? null : daily.result) ??
+                fromSeed(seed, daily.game.randomizer)) as {
                 songId: string;
                 startPercent: number;
             },
-        [seed, daily.game.randomizer],
+        [seed, isCustom, daily.result, daily.game.randomizer],
     );
     const songs = useMemo(() => {
         return daily.game.data.songs as Song[];
     }, [daily]);
-
-    const [isCustom, setCustom] = useState<boolean>(false);
 
     const [input, setInput] = useState("");
     const [top, setTop] = useState<Song>();
