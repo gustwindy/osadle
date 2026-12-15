@@ -18,6 +18,7 @@ export async function upload(
     const hash = await toHash(buffer);
 
     console.log(folder, hash, file.type);
+    console.log(env.osadle_bucket);
 
     await env.osadle_bucket?.put(`${folder}/${hash}`, buffer, {
         httpMetadata: {

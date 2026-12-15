@@ -14,6 +14,7 @@ export function InitDb(d1Db: D1Database) {
                 audioHash: string,
                 imageHash: string,
             ) => {
+                console.log(songId, commonName, audioHash, imageHash);
                 return await db.insert(schema.songs).values({
                     songId,
                     commonName,
