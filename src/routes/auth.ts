@@ -2,8 +2,8 @@
 
 import type { RouterType } from "itty-router";
 
+import { InitDb } from "../db/sql.ts";
 import { response, serverFault, yourFault } from "../lib/responses.ts";
-import { sql } from "../lib/sql.ts";
 import { env } from "cloudflare:workers";
 
 async function checkCode(baseUrl: string, code: string) {
@@ -109,12 +109,12 @@ export function authRoutes(app: RouterType) {
                 "wait a little and try again. discord doesn't want me to know ur user id",
             );
 
-        let user = await sql.users.get(env.osadle, discordUser?.id);
+        const sql = InitDb(env.osadle);
+        let user = await sql.users.get(discordUser?.id);
         const check = (await isInServer(token)) !== false;
 
         if (user) {
             await sql.users.updateFromLogin(
-                env.osadle,
                 user.id,
                 check,
                 user.displayName,
@@ -122,7 +122,6 @@ export function authRoutes(app: RouterType) {
             );
         } else {
             await sql.users.new(
-                env.osadle,
                 discordUser.id,
                 discordUser.username,
                 discordUser.global_name ?? discordUser.username,
@@ -130,23 +129,24 @@ export function authRoutes(app: RouterType) {
                 check,
             );
 
-            user = await sql.users.get(env.osadle, discordUser.id);
+            user = await sql.users.get(discordUser.id);
         }
         if (!user)
             return serverFault(
                 "account couldn't be created for some whatever reason",
             );
 
-        const cookie = await sql.sessions.new(env.osadle, user.id);
+        const cookie = await sql.sessions.new(user.id);
 
-        await sql.codeCollection.put(env.osadle, code.toString(), cookie);
+        await sql.codeCollection.put(code.toString(), cookie);
 
         return env.public.fetch(new URL("/other/auth.html", request.url));
     });
     app.get("/auth/collect", async (request) => {
         const { code } = request.query;
         if (!code) return yourFault("what are we even doing");
-        const key = await sql.codeCollection.get(env.osadle, code.toString());
+        const sql = InitDb(env.osadle);
+        const key = await sql.codeCollection.get(code.toString());
         if (!key) return serverFault("ayayay");
         return response(key);
     });

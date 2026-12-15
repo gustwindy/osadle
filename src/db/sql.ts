@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
+import { ONE_DAY } from "../lib/constants.ts";
 import * as schema from "./schema.ts";
 
 export function InitDb(d1Db: D1Database) {
@@ -112,6 +113,119 @@ export function InitDb(d1Db: D1Database) {
                     time,
                     seeds,
                 });
+            },
+        },
+
+        users: {
+            new: async (
+                id: string,
+                username: string,
+                displayName: string,
+                avatarHash: string,
+                wasInServerLastCheck: boolean,
+            ) => {
+                return await db.insert(schema.users).values({
+                    id,
+                    username,
+                    displayName,
+                    avatarHash,
+                    wasInServerLastCheck,
+                });
+            },
+            updateFromLogin: async (
+                id: string,
+                wasInLastServerCheck: boolean,
+                displayName: string,
+                avatarHash: string,
+            ) => {
+                return await db
+                    .update(schema.users)
+                    .set({
+                        wasInServerLastCheck: wasInLastServerCheck,
+                        displayName: displayName,
+                        avatarHash: avatarHash,
+                    })
+                    .where(eq(schema.users.id, id));
+            },
+            get: async (id: string) => {
+                const user = await db
+                    .select()
+                    .from(schema.users)
+                    .where(eq(schema.users.id, id))
+                    .get();
+
+                return user;
+            },
+            fromSession: async (sessionKey: string) => {
+                const session = await sql.sessions.get(sessionKey);
+                if (!session?.userId) return;
+
+                const user = await sql.users.get(session.userId);
+
+                return user;
+            },
+        },
+        sessions: {
+            new: async (userId: string) => {
+                const key = crypto.randomUUID();
+
+                await db.insert(schema.sessions).values({
+                    sessionKey: key,
+                    expiresAt: Date.now() + ONE_DAY * 3,
+                    userId,
+                });
+
+                return key;
+            },
+
+            get: async (sessionKey: string) => {
+                const session = await db
+                    .select()
+                    .from(schema.sessions)
+                    .where(eq(schema.sessions.sessionKey, sessionKey))
+                    .get();
+
+                if (!session || Date.now() > session.expiresAt) return;
+
+                await sql.sessions.lengthen(sessionKey);
+
+                return session;
+            },
+
+            lengthen: async (sessionKey: string) => {
+                return await db
+                    .update(schema.sessions)
+                    .set({
+                        expiresAt: Date.now() + ONE_DAY * 3,
+                    })
+                    .where(eq(schema.sessions.sessionKey, sessionKey));
+            },
+        },
+        codeCollection: {
+            put: async (code: string, sessionKey: string) => {
+                return await db.insert(schema.codeCollection).values({
+                    code: code,
+                    sessionKey: sessionKey,
+                    expiresAt: Date.now() + ONE_DAY,
+                });
+            },
+
+            get: async (code: string) => {
+                const collect = await db
+                    .select()
+                    .from(schema.codeCollection)
+                    .where(eq(schema.codeCollection.code, code))
+                    .get();
+
+                if (!collect) return;
+
+                await db
+                    .delete(schema.codeCollection)
+                    .where(eq(schema.codeCollection.code, code));
+
+                if (Date.now() > collect.expiresAt) return;
+
+                return collect.sessionKey;
             },
         },
     };
