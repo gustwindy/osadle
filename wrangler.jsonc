@@ -14,6 +14,21 @@
                 "S3_PUBLIC_URL": "https://fridge.osadle.guhw.dev/",
                 "S3_ESCAPE_SLASHES": "/",
             },
+            "d1_databases": [
+                {
+                    "binding": "osadle",
+                    "database_name": "osadle",
+                    "database_id": "b094f8e8-df10-4eeb-9757-9fe21abc62a3",
+                    "migrations_dir": "drizzle",
+                    "migrations_pattern": "drizzle/*/migration.sql",
+                },
+            ],
+            "r2_buckets": [
+                {
+                    "bucket_name": "osadle-storage",
+                    "binding": "osadle",
+                },
+            ],
         },
     },
     "build": {
