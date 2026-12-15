@@ -104,7 +104,7 @@ export function InitDb(d1Db: D1Database) {
             new: async (
                 day: number,
                 time: number,
-                seeds: Record<string, number>,
+                seeds: Record<string, { result: unknown; seed: number }>,
             ) => {
                 await db.insert(schema.history).values({
                     day,

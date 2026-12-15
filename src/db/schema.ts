@@ -16,7 +16,7 @@ export const history = sqliteTable("newHistory", {
     day: integer("day").primaryKey(),
     time: integer("time").notNull().unique(),
     seeds: text("seeds", { mode: "json" })
-        .$type<Record<string, number>>()
+        .$type<Record<string, { result: unknown; seed: number }>>()
         .notNull(),
 });
 

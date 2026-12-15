@@ -1,5 +1,6 @@
 import { IttyRouter, type RouterType } from "itty-router";
 
+import { fromSeed } from "../shared/seed.ts";
 import { InitDb } from "./db/sql.ts";
 import getGames from "./games/index.ts";
 import { ONE_DAY } from "./lib/constants.ts";
@@ -46,6 +47,12 @@ export default {
         _appEnv: Env,
         _ctx: ExecutionContext,
     ) {
+        if (!env.osadle) {
+            console.error(
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            );
+            return;
+        }
         const sql = InitDb(env.osadle);
         const games = await getGames();
         await sql.history.migrateV1ToV2();
@@ -53,15 +60,20 @@ export default {
         const last = await sql.history.last();
         if (last == null || last.time + ONE_DAY < Math.ceil(Date.now())) {
             const nextDay = (last?.day ?? 0) + 1;
-            const seeds: Record<string, number> = {};
+            const dataToday: Record<string, { seed: number; result: unknown }> =
+                {};
             games.forEach((game) => {
-                seeds[game.id] = getValidSeed(
+                const seed = getValidSeed(
                     game.randomizer,
-                    last?.seeds[game.id],
+                    last?.seeds[game.id]?.seed,
                 );
+                dataToday[game.id] = {
+                    seed,
+                    result: fromSeed(seed, game.randomizer),
+                };
             });
 
-            await sql.history.new(nextDay, Math.ceil(Date.now()), seeds);
+            await sql.history.new(nextDay, Math.ceil(Date.now()), dataToday);
         }
         console.log(last?.time);
     },

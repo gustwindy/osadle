@@ -1,18 +1,13 @@
 import type { OsadleGameConfig } from "../../shared/game.ts";
 import { InitDb } from "../db/sql.ts";
+import { publicUrl } from "../lib/s3.ts";
 import { env } from "cloudflare:workers";
 
 export default async function SongGame(): Promise<OsadleGameConfig> {
+    if (!env.osadle) {
+        throw "aaaaaaaaaaaaaa shut up shutup";
+    }
     const songs = await InitDb(env.osadle).songs.list();
-
-    const imgBase = new URL(
-        "/storage/v1/object/public/thumbnails/",
-        env.S3_ENDPOINT,
-    );
-    const audioBase = new URL(
-        "/storage/v1/object/public/music/",
-        env.S3_ENDPOINT,
-    );
 
     return {
         id: "song",
@@ -37,8 +32,8 @@ export default async function SongGame(): Promise<OsadleGameConfig> {
                     id: a.songId,
                     name: a.commonName,
                     aliases: a.aliases,
-                    image: new URL(a.imageHash, imgBase),
-                    audio: new URL(a.audioHash, audioBase),
+                    image: publicUrl("thumbnails", a.imageHash),
+                    audio: publicUrl("music", a.audioHash),
                 };
             }),
         },
