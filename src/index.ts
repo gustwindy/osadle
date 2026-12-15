@@ -5,6 +5,7 @@ import { getSongFor } from "./lib/picker.ts";
 import { notFound } from "./lib/responses.ts";
 import { type History, sql } from "./lib/sql.ts";
 import { adminRoutes } from "./routes/admin.ts";
+import { authRoutes } from "./routes/auth.ts";
 import { routes } from "./routes/osadle.ts";
 import { env } from "cloudflare:workers";
 export interface Env {
@@ -23,6 +24,7 @@ export default {
         if (!appEnv.__router) {
             const router = IttyRouter();
             adminRoutes(router);
+            authRoutes(router);
             routes(router);
 
             router.all("*", async (request: Request, env: Env) => {
